@@ -347,16 +347,29 @@ private struct MiniWidgetContent: View {
         let palette = model.palette(for: colorScheme)
         let accent = model.accentColors(for: colorScheme)
 
-        Group {
-            if model.miniProgressStyle == .ring {
-                ringLayout(palette: palette, accent: accent)
-            } else {
-                barLayout(palette: palette, accent: accent)
+        ZStack(alignment: .bottomLeading) {
+            mascotPeek
+
+            Group {
+                if model.miniProgressStyle == .ring {
+                    ringLayout(palette: palette, accent: accent)
+                } else {
+                    barLayout(palette: palette, accent: accent)
+                }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .animation(.linear(duration: 0.22), value: model.progress)
         .animation(.easeInOut(duration: 0.18), value: model.celebration)
+    }
+
+    // The frog peeks out of the bottom-left corner and is clipped by the widget mask.
+    private var mascotPeek: some View {
+        FrogMark(height: s(27))
+            .opacity(0.92)
+            .offset(x: -s(6), y: s(8))
+            .allowsHitTesting(false)
     }
 
     // MARK: Layouts
