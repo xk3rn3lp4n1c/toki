@@ -13,6 +13,13 @@ let package = Package(
             swiftSettings: [
                 .swiftLanguageMode(.v5)
             ]
+        ),
+        .executableTarget(
+            name: "TokiInstaller",
+            path: "Sources/TokiInstaller",
+            swiftSettings: [
+                .swiftLanguageMode(.v5)
+            ]
         )
     ]
 )

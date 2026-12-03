@@ -181,6 +181,28 @@ final class TokiModel: ObservableObject {
         didSet { persistSettings() }
     }
 
+    @Published var idleOpacity: Double {
+        didSet {
+            let clamped = min(max(idleOpacity, 0.2), 1.0)
+            if clamped != idleOpacity {
+                idleOpacity = clamped
+                return
+            }
+            persistSettings()
+        }
+    }
+
+    @Published var compactIdleOpacity: Double {
+        didSet {
+            let clamped = min(max(compactIdleOpacity, 0.2), 1.0)
+            if clamped != compactIdleOpacity {
+                compactIdleOpacity = clamped
+                return
+            }
+            persistSettings()
+        }
+    }
+
     @Published var focusSound: FocusSound {
         didSet {
             persistSettings()
@@ -243,6 +265,8 @@ final class TokiModel: ObservableObject {
             "presentation": WidgetPresentation.full.rawValue,
             "miniProgressStyle": MiniProgressStyle.ring.rawValue,
             "hapticsEnabled": true,
+            "idleOpacity": 0.85,
+            "compactIdleOpacity": 0.4,
             "focusSound": FocusSound.off.rawValue,
             "focusSoundVolume": 0.45,
         ])
@@ -261,6 +285,8 @@ final class TokiModel: ObservableObject {
         presentation = WidgetPresentation(rawValue: store.string(forKey: "presentation") ?? "") ?? .full
         miniProgressStyle = MiniProgressStyle(rawValue: store.string(forKey: "miniProgressStyle") ?? "") ?? .ring
         hapticsEnabled = store.bool(forKey: "hapticsEnabled")
+        idleOpacity = min(max(store.double(forKey: "idleOpacity"), 0.2), 1.0)
+        compactIdleOpacity = min(max(store.double(forKey: "compactIdleOpacity"), 0.2), 1.0)
         focusSound = FocusSound(rawValue: store.string(forKey: "focusSound") ?? "") ?? .off
         focusSoundVolume = min(max(store.double(forKey: "focusSoundVolume"), 0), 1)
 
@@ -736,6 +762,8 @@ final class TokiModel: ObservableObject {
         defaults.set(presentation.rawValue, forKey: "presentation")
         defaults.set(miniProgressStyle.rawValue, forKey: "miniProgressStyle")
         defaults.set(hapticsEnabled, forKey: "hapticsEnabled")
+        defaults.set(idleOpacity, forKey: "idleOpacity")
+        defaults.set(compactIdleOpacity, forKey: "compactIdleOpacity")
         defaults.set(focusSound.rawValue, forKey: "focusSound")
         defaults.set(focusSoundVolume, forKey: "focusSoundVolume")
     }

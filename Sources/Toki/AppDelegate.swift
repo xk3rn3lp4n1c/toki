@@ -151,15 +151,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
     private func targetAlpha() -> CGFloat {
         guard let panel else { return 1 }
 
+        let idleAlpha = CGFloat(model.idleOpacity)
+        let compactAlpha = CGFloat(model.compactIdleOpacity)
         let compact = model.presentation == .mini || panel.frame.width <= 260
+
         if compact {
             if model.isHovered || model.isSettingsOpen || model.celebration != nil {
                 return 1.0
             }
-            return 0.4
+            return compactAlpha
         }
 
-        return model.shouldDim ? 0.85 : 1.0
+        return model.shouldDim ? idleAlpha : 1.0
     }
 
     private func animatePanel(to frame: NSRect, completion: (() -> Void)? = nil) {
@@ -207,6 +210,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
             .store(in: &cancellables)
 
         model.$isSettingsOpen
+            .removeDuplicates()
+            .dropFirst()
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
+                self?.updateDimming(animated: true)
+            }
+            .store(in: &cancellables)
+
+        model.$idleOpacity
+            .removeDuplicates()
+            .dropFirst()
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
+                self?.updateDimming(animated: true)
+            }
+            .store(in: &cancellables)
+
+        model.$compactIdleOpacity
             .removeDuplicates()
             .dropFirst()
             .receive(on: RunLoop.main)

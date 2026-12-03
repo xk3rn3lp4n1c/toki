@@ -233,6 +233,55 @@ struct SettingsView: View {
             }
 
             footnote("Choose a local photo or video file. Media is aspect-filled with a matcha scrim. Matcha follows your system light or dark appearance.")
+
+            VStack(alignment: .leading, spacing: 8) {
+                caption("Opacity")
+
+                card {
+                    VStack(alignment: .leading, spacing: 14) {
+                        VStack(alignment: .leading, spacing: 8) {
+                            HStack(spacing: 10) {
+                                Text("Idle opacity")
+                                    .font(.system(size: 13, weight: .medium, design: .rounded))
+                                    .foregroundStyle(TokiColors.ink)
+
+                                Spacer()
+
+                                Text("\(Int((model.idleOpacity * 100).rounded()))%")
+                                    .font(.system(size: 12, weight: .semibold, design: .rounded).monospacedDigit())
+                                    .foregroundStyle(TokiColors.mutedInk)
+                            }
+
+                            Slider(value: $model.idleOpacity, in: 0.2...1.0, step: 0.01)
+                                .tint(TokiColors.accent)
+                        }
+
+                        divider
+
+                        VStack(alignment: .leading, spacing: 8) {
+                            HStack(spacing: 10) {
+                                Text("Compact opacity")
+                                    .font(.system(size: 13, weight: .medium, design: .rounded))
+                                    .foregroundStyle(TokiColors.ink)
+
+                                Spacer()
+
+                                Text("\(Int((model.compactIdleOpacity * 100).rounded()))%")
+                                    .font(.system(size: 12, weight: .semibold, design: .rounded).monospacedDigit())
+                                    .foregroundStyle(TokiColors.mutedInk)
+                            }
+
+                            Slider(value: $model.compactIdleOpacity, in: 0.2...1.0, step: 0.01)
+                                .tint(TokiColors.accent)
+                        }
+
+                        Text("How much the regular and compact widgets fade when you're not interacting with them. 20–100%; 100% keeps them fully visible.")
+                            .font(.system(size: 10.5, weight: .regular, design: .rounded))
+                            .foregroundStyle(TokiColors.mutedInk)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
         }
     }
 
