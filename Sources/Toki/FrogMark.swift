@@ -4,7 +4,16 @@ import AppKit
 struct FrogMark: View {
     var height: CGFloat = 24
 
-    private static let image: NSImage? = {
+#if DEBUG
+    nonisolated(unsafe) static var debugImage: NSImage?
+#endif
+
+    private static var image: NSImage? {
+#if DEBUG
+        if let debugImage {
+            return debugImage
+        }
+#endif
         if let image = NSImage(named: "Frog") {
             return image
         }
@@ -12,7 +21,7 @@ struct FrogMark: View {
             return NSImage(contentsOf: url)
         }
         return nil
-    }()
+    }
 
     var body: some View {
         Group {

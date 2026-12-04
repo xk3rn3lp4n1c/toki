@@ -1,142 +1,93 @@
 # toki
 
-A small, quiet Pomodoro widget for macOS. Deep matcha, warm cream, no clutter — just the time, a gentle progress ring, and a place to focus.
+![toki 2.0 — a calmer way to focus, with ten tiny pixel companions](screenshots/covers/toki-og-2.0.0-1200x630.png)
 
-Designed & built by [@itsrabayadg](https://itsrabayadg.com) · [hello@itsrabayadg.com](mailto:hello@itsrabayadg.com)
+**A quiet Pomodoro for macOS — now with ten tiny pixel companions.**
 
-![macOS 15+](https://img.shields.io/badge/macOS-15%2B-1C2A21)
-![SwiftUI](https://img.shields.io/badge/SwiftUI-AppKit-A9C68F)
-![Version](https://img.shields.io/badge/version-2.0.0-66816A)
+Deep matcha, warm cream, a circular progress ring, and a little friend who keeps you company while you work. No dashboards. No streaks. No second brain.
 
-[Changelog](CHANGELOG.md)
+**[Get toki on Gumroad →](https://itsrabayadg.gumroad.com/l/toki)**  
+One-time purchase · **$14.99** · macOS 15 or newer
 
-## Features
+Version **2.0.0** · December 5, 2026
 
-- **Floating, draggable widget** — always on top, borderless, with native shadows.
-- **Resizable** — drag the corner grip. The layout reflows at the new size instead of scaling a bitmap, so type stays crisp.
-- **Mini variant** — just the countdown and play/pause, with progress shown as a ring around the button. Compact layouts have their own idle opacity and wake on hover.
-- **Circular progress** — the full and mini layouts both show session progress as a ring around the play/pause button, with no separate progress bar to steal space.
-- **Pixel companions** — ten tiny animals roam the full and mini widgets: cat, corgi, frog, capybara, penguin, fox, duck, axolotl, raccoon, and hamster. Each one has its own gait, a signature trick, and 32 hand-drawn frames covering happy, sad, angry, tired, sleepy, curious, and roaming moods. Choose a companion, paint its coat with the pop-up color wheel or a hex code, set separate full/mini pet sizes, or pick a calmer or zoomier temperament.
-- **Clock sizing** — independent size sliders for the countdown in the full and mini layouts, from compact to bold.
-- **Auto-dim** — idle widgets fade into the desktop, with separate 20–100% opacity settings for the regular and compact layouts. Running timers stay fully visible.
-- **Light & dark** — the default Matcha theme follows your system appearance: pale matcha by day, deep matcha by night.
-- **Custom backgrounds** — a matcha tone, any color, a local photo, or a local looping video. Media is aspect-filled with a matcha scrim for legibility.
-- **Focus ambience** — generated brown noise, rain, or ocean beds to help you settle in. Choose a sound, set its volume, and it plays along with focus sessions. Everything is synthesized locally and works offline.
-- **Custom timers** — set any focus length up to 3 hours, plus custom short and long breaks.
-- **Four-session cycles** — the dots keep your place; a long break arrives after four focus sessions.
-- **Pomodoro flow** — optional auto-start breaks, mode switching from the menu or right-click menu.
-- **Completion sound** — use the system chime or choose your own local audio file. Preview it from Settings.
-- **Haptics** — light taps on the controls, switches, tabs, and each of the final five seconds (on supported Force Touch trackpads).
-- **Installer** — a square 520×520 disk image window, centered on screen, with the frog clipped into the bottom-left, direct app/Applications icons, a sharp 2× background, and a matching disk-image icon.
-- **Menu bar companion** — live countdown while running, with quick controls, layouts, focus sounds, and Settings.
-- **About window** — developer, website, and email links.
-- **Remembers everything** — position, size, background, durations, sound, layout, companion, energy, pet sizes, clock sizes, and each animal's custom coat color persist between launches.
-- **No dependencies** — pure SwiftUI + AppKit, built with Swift Package Manager.
+---
 
-## Companions
+## A little focus, with company
 
-Each animal is a 32 × 28 pixel sprite with **32 unique frames** — 320 unique frames in total. They share a consistent little pixel-art world, but not a personality:
+toki sits in the corner of your desktop and holds the time. Start a focus session, take a break when it is done, and let the rest of the day stay quiet.
 
-| Companion | Movement | Signature trick |
-| --- | --- | --- |
-| Cat | prowls | pounce |
-| Corgi | trots | zoomies |
-| Frog | hops | big leap |
-| Capybara | plods | mud bath |
-| Penguin | waddles | belly slide |
-| Fox | prances | pounce |
-| Duck | waddles | wing flap |
-| Axolotl | drifts | bubble spin |
-| Raccoon | sneaks | sneak dash |
-| Hamster | scurries | roll |
+- **A countdown you can keep an eye on** — the progress lives in a ring around the play button, not in a bar taking up the widget.
+- **Ten tiny companions** — a cat, corgi, frog, capybara, penguin, fox, duck, axolotl, raccoon, and hamster.
+- **They have feelings about focus** — your pet celebrates completions, gets determined in the final five seconds, looks up when you hover, gets a little sad after a quiet pause, and eventually curls up for a nap.
+- **Make one yours** — choose a companion, pick a coat color, set separate sizes for the full and mini widgets, and decide whether it is calm, playful, or full of zoomies.
+- **A widget that fits your desktop** — light or dark matcha, any color, a local photo, or a looping video.
+- **Quiet by default** — no accounts, no cloud, no notifications competing for the day. Focus sounds are generated on your Mac, so toki works offline.
 
-Moods include happy, sad, angry, tired, sleepy, and curious. Pets react to the timer: they celebrate completions, get determined in the final five seconds, look up when you hover, get sad if you leave a paused timer alone, and eventually doze off. Every animal has its own default coat, and colors are saved separately per animal so each companion can keep its own look. The pet is a background layer beneath the clock and controls, so it can cross the whole widget without taking up layout space or blocking a button.
+## Meet the companions
 
-## Controls
+![All ten toki pixel companions](screenshots/pets/toki-pets-grid.png)
 
-## Build & run
+| Companion | How they move | Signature trick | Vibe |
+| --- | --- | --- | --- |
+| Cat | Prowls | Pounce | Softly judging |
+| Corgi | Trots | Zoomies | Main character |
+| Frog | Hops | Big leap | Deeply zen |
+| Capybara | Plods | Mud bath | Unbothered |
+| Penguin | Waddles | Belly slide | Business casual |
+| Fox | Prances | Pounce | Up to something |
+| Duck | Waddles | Wing flap | Having a day |
+| Axolotl | Drifts | Bubble spin | Here and elsewhere |
+| Raccoon | Sneaks | Sneak dash | Snack inspector |
+| Hamster | Scurries | Roll | Booked and busy |
 
-Requires macOS 15 or newer and the Xcode command line tools.
+Every companion is drawn on the same little pixel grid and has **32 unique frames** — a full set of moods, movements, and moments. There is no feeding, no walking schedule, and no guilt. They are simply there.
 
-```bash
-./build.sh --open
-```
+## Your widget, your rules
 
-This compiles a release build, renders the app icon, assembles `dist/toki.app`, ad-hoc signs it, and opens it.
+Open **Settings → Pets** to choose a companion, give it a custom coat with a color wheel or a hex code, set its full and mini sizes, and choose its energy. Your choices are remembered separately for each animal, so every companion can keep its own look.
 
-To build without launching:
+![toki's pets settings with sizes, coat colors, and moods](screenshots/settings/toki-settings-pets-light.png)
 
-```bash
-./build.sh
-open "dist/toki.app"
-```
+The **Mood check** lets you preview every side of your companion: happy, sad, angry, tired, sleepy, and curious. The little stage follows your light or dark appearance, with a soft pixel sky and clouds for the pet to wander under.
 
-To make a drag-to-Applications disk image:
+## A calmer timer
 
-```bash
-./build-dmg.sh --open
-```
+- Focus sessions up to three hours, with adjustable short and long breaks.
+- Four focus sessions make a cycle, followed by a longer breath.
+- Start, pause, reset, or switch modes from the widget, the menu bar, or the right-click menu.
+- Optional auto-start breaks for when you want to keep moving.
+- Choose a system chime or your own completion sound.
+- Light taps for the final five seconds on supported trackpads.
 
-That builds the app, stages it with an `Applications` shortcut, applies the centered square Finder layout and frog background, and writes `dist/toki.dmg`. Use `--no-build` to package an already-built app without rebuilding.
+## Make it feel like yours
 
-The app is a menu bar accessory (`LSUIElement`), so it has no Dock icon. Quit it from the timer icon in the menu bar or by right-clicking the widget.
+toki follows your Mac's light and dark appearance by default. You can also give the widget a matcha background, any color, a local photo, or a looping video. Idle widgets can fade into the desktop while a running timer stays bright.
 
-## Controls
+You can also resize the countdown separately for the full and mini layouts, and resize the pet itself in each layout. Nothing moves unless you want it to.
 
-| Action | How |
-| --- | --- |
-| Start / pause | Click the round play button, or use the menu bar |
-| Reset current timer | Click the reset arrow |
-| Move the widget | Drag anywhere on the card |
-| Resize | Drag the corner grip (full layout) |
-| Mini / full | Header button, right-click menu, or **Layout** in the menu bar |
-| Choose / customize a pet | Settings → **Pets**, right-click → **Companion**, or menu bar → **Companion** |
-| Quick-switch pet | Menu bar → **Companion** → pick an animal |
-| Size the countdown | Settings → **Timer** → **Clock size** |
-| Size the pet | Settings → **Pets** → **Pet size** |
-| Focus sound | Speaker button in the header, right-click menu, or menu bar → **Focus Sound** |
-| Switch focus / break | Right-click the widget, or **Mode** in the menu bar |
-| Change timers | Click **of X min**, the gear, or menu bar → **Settings…** |
-| Choose a background | Settings → **Style** |
-| Widget opacity | Settings → **Style** → opacity sliders (20–100%) |
-| Choose sounds | Settings → **Sound** |
-| About / developer | Settings → **About**, right-click → **About toki**, or menu bar |
-| Reset position / size | Right-click menu or menu bar |
-| Quit | Menu bar → **Quit toki** |
+## Install
 
-## Project layout
+1. **Buy toki on [Gumroad](https://itsrabayadg.gumroad.com/l/toki)**.
+2. Download `Install toki.zip`, unzip it, and move **toki.app** to your Applications folder.
+3. Open toki. It lives in your menu bar, with the widget floating above your desktop.
 
-```
-Sources/Toki/
-  AppMain.swift           App entry point
-  AppDelegate.swift       Panel, menu bar item, dimming, positioning, windows
-  TokiModel.swift         Timer state machine, settings, haptics and persistence
-  WidgetView.swift        Full widget, mini widget, background composition
-  SettingsView.swift      Tabbed settings window
-  SettingsNavigation.swift Shared settings tab state
-  AboutView.swift         About window
-  FrogMark.swift          The toki frog mark used in the UI
-  PetPixelArt.swift       Ten animals, per-animal palettes, 32 frames each
-  PetRoamView.swift       Roaming behavior, gaits, tricks, and sprite rendering
-  PetsSettingsView.swift  Pet picker, color wheel popover, hex input, sizes, moods
-  ChangelogView.swift     In-app version history and release metadata
-  MediaBackgrounds.swift  Local photo and looping-video backgrounds
-  Ambience.swift          Procedurally generated focus sounds
-  Theme.swift             Adaptive palette, metrics, typography helpers
-  HoverTrackingView.swift Reliable hover tracking for non-activating panels
-icon.png                  Source artwork for the app icon and frog mark
-Assets/icon-transparent.png  Padded transparent app icon rendered from icon.png
-Assets/dmg-background.png  Square installer background
-Assets/volume-icon.icns   Frog volume icon for the disk image
-build.sh                  Builds dist/toki.app and renders the .icns with sips
-build-dmg.sh              Packages dist/toki.dmg with an Applications shortcut
-```
+toki is a menu bar app, so it does not add a Dock icon. To quit, use the timer icon in the menu bar, or right-click the widget and choose **Quit toki**.
 
-## Notes
+## What you need
 
-- The app is ad-hoc signed, not notarized. That's fine for personal use; for distribution you'll want a Developer ID signature and notarization.
-- The app icon and the frog mark in the widget, Settings and menu all come from `icon.png`. The build pads it into a transparent square and copies it into the app as `Frog.png`; if ImageMagick isn't installed, the committed `Assets/icon-transparent.png` is used for the `.icns`.
-- Backgrounds are local files only at the moment (photos and videos). Choose them from Settings → Style.
-- Focus ambience is generated on device as a short PCM loop, so it works offline and has no bundled audio assets.
-- Videos loop silently. Timers are session-only; quitting resets the current countdown.
-- Preferences live in `~/Library/Preferences/com.local.toki.plist`.
+- A Mac running **macOS 15 or newer**.
+- About a minute to choose a companion. That part is important.
+
+## Nice to know
+
+- **No account, no cloud, no telemetry.** Everything stays on your Mac.
+- **Works offline.** Timers, pets, backgrounds, and focus sounds are all local.
+- **The active countdown is session-only.** If you quit mid-session it starts fresh next time. Your position, size, theme, sounds, companion, colors, and settings are remembered.
+- **Version history** is built in. Click the version at the bottom of Settings to see what changed.
+
+---
+
+Made by [@itsrabayadg](https://itsrabayadg.com) · [hello@itsrabayadg.com](mailto:hello@itsrabayadg.com)
+
+**Deep matcha. Warm cream. Ten tiny companions.**

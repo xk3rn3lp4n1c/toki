@@ -609,6 +609,27 @@ final class TokiModel: ObservableObject {
 
     // MARK: - Presentation
 
+#if DEBUG
+    /// Used by the screenshot harness to freeze a representative moment.
+    func applyPreviewState(
+        mode: SessionMode,
+        remaining: TimeInterval,
+        currentDuration: TimeInterval? = nil,
+        isRunning: Bool,
+        celebration: Celebration? = nil,
+        cyclePosition: Int? = nil
+    ) {
+        self.mode = mode
+        self.remaining = remaining
+        self.currentDuration = currentDuration ?? remaining
+        self.isRunning = isRunning
+        self.celebration = celebration
+        if let cyclePosition {
+            self.cyclePosition = min(4, max(0, cyclePosition))
+        }
+    }
+#endif
+
     func togglePresentation() {
         performClickHaptic()
         presentation = presentation == .full ? .mini : .full

@@ -30,6 +30,7 @@ Ten tiny animals move into the widget. Color control gets a pop-up color wheel a
 - Removed the sprite-sheet preview from Settings to keep the companion controls compact.
 - The pet is a non-interactive background layer, so larger sizes never move or block the interface.
 - Aligned Settings toggle switches to the trailing edge of their cards.
+- The Mood check stage now follows light and dark appearance, with a soft pixel sky and clouds.
 
 ## 1.0.0 — 2026-12-03
 

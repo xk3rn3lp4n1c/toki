@@ -3,6 +3,7 @@ import Combine
 
 struct PetsSettingsView: View {
     @ObservedObject var model: TokiModel
+    @Environment(\.colorScheme) private var colorScheme
 
     @State private var previewAnimation: PetAnimation = .walk
     @State private var previewFrame = 0
@@ -379,16 +380,9 @@ struct PetsSettingsView: View {
                 VStack(spacing: 12) {
                     ZStack(alignment: .bottom) {
                         RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .fill(
-                                LinearGradient(
-                                    colors: [
-                                        TokiColors.matchaDeep.opacity(0.92),
-                                        TokiColors.matcha.opacity(0.95)
-                                    ],
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
-                                )
-                            )
+                            .fill(moodStageGradient)
+
+                        PetMoodSky(dark: colorScheme == .dark)
 
                         petStagePattern
 
@@ -397,12 +391,12 @@ struct PetsSettingsView: View {
                                 Text(species.title.uppercased())
                                     .font(.system(size: 8.5, weight: .bold, design: .rounded))
                                     .tracking(1.2)
-                                    .foregroundStyle(TokiColors.cream.opacity(0.55))
+                                    .foregroundStyle(stageLabelColor)
                                 Spacer()
                                 Text(previewAnimation.title.uppercased())
                                     .font(.system(size: 8.5, weight: .bold, design: .rounded))
                                     .tracking(1.2)
-                                    .foregroundStyle(TokiColors.cream.opacity(0.55))
+                                    .foregroundStyle(stageLabelColor)
                             }
                             Spacer()
                         }
@@ -450,9 +444,40 @@ struct PetsSettingsView: View {
         }
     }
 
+    private var moodStageGradient: LinearGradient {
+        if colorScheme == .dark {
+            return LinearGradient(
+                colors: [
+                    TokiColors.matchaDeep.opacity(0.96),
+                    TokiColors.matcha.opacity(0.98)
+                ],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+        }
+
+        return LinearGradient(
+            colors: [
+                Color(hex: 0xF4F2E2),
+                Color(hex: 0xE2E9D1),
+                Color(hex: 0xCBD9B6)
+            ],
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
+        )
+    }
+
+    private var stageLabelColor: Color {
+        colorScheme == .dark
+            ? TokiColors.cream.opacity(0.55)
+            : TokiColors.matcha.opacity(0.55)
+    }
+
     private var petStagePattern: some View {
         Canvas { context, size in
-            let dot = Color.white.opacity(0.06)
+            let dot = colorScheme == .dark
+                ? Color.white.opacity(0.06)
+                : TokiColors.matcha.opacity(0.10)
             for y in stride(from: 18.0, to: size.height, by: 18) {
                 for x in stride(from: 18.0, to: size.width, by: 18) {
                     context.fill(
@@ -464,7 +489,11 @@ struct PetsSettingsView: View {
             var floor = Path()
             floor.move(to: CGPoint(x: 0, y: size.height - 18))
             floor.addLine(to: CGPoint(x: size.width, y: size.height - 18))
-            context.stroke(floor, with: .color(Color.white.opacity(0.10)), lineWidth: 1)
+            context.stroke(
+                floor,
+                with: .color(colorScheme == .dark ? Color.white.opacity(0.10) : TokiColors.matcha.opacity(0.16)),
+                lineWidth: 1
+            )
         }
         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         .allowsHitTesting(false)
@@ -660,6 +689,60 @@ struct PetsSettingsView: View {
     }
 }
 
+// MARK: - Mood stage sky
+
+private struct PetMoodSky: View {
+    let dark: Bool
+
+    var body: some View {
+        GeometryReader { proxy in
+            let scale = max(2, proxy.size.width / 105)
+            Canvas { context, size in
+                let cloudInk = dark
+                    ? Color(hex: 0xDDE7D1).opacity(0.17)
+                    : Color.white.opacity(0.58)
+                let cloudShade = dark
+                    ? Color(hex: 0xAFC8A2).opacity(0.11)
+                    : Color(hex: 0x9FB68A).opacity(0.16)
+
+                func cloud(at x: CGFloat, _ y: CGFloat, size cloudSize: CGFloat) {
+                    let unit = cloudSize / 7
+                    let blocks: [(CGFloat, CGFloat, CGFloat, CGFloat)] = [
+                        (1, 2, 5, 2),
+                        (2, 1, 3, 1),
+                        (0, 3, 7, 1),
+                        (2, 4, 3, 1)
+                    ]
+                    for block in blocks {
+                        let rect = CGRect(
+                            x: x + block.0 * unit,
+                            y: y + block.1 * unit,
+                            width: block.2 * unit,
+                            height: block.3 * unit
+                        )
+                        context.fill(Path(rect), with: .color(cloudInk))
+                    }
+                    context.fill(
+                        Path(CGRect(
+                            x: x + 1.2 * unit,
+                            y: y + 3.7 * unit,
+                            width: 4.6 * unit,
+                            height: 0.7 * unit
+                        )),
+                        with: .color(cloudShade)
+                    )
+                }
+
+                cloud(at: scale * 5, size.height * 0.22, size: scale * 8)
+                cloud(at: size.width - scale * 26, size.height * 0.36, size: scale * 11)
+                cloud(at: size.width * 0.42, size.height * 0.12, size: scale * 6)
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .allowsHitTesting(false)
+        }
+    }
+}
+
 // MARK: - Size picker
 
 private struct PetSizePicker: View {
@@ -694,7 +777,7 @@ private struct PetSizePicker: View {
 
 // MARK: - Color wheel
 
-private struct PetColorWheel: View {
+struct PetColorWheel: View {
     let coat: PetRGB
     let onChange: (PetRGB) -> Void
 

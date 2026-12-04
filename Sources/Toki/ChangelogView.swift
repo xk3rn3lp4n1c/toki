@@ -27,6 +27,7 @@ enum AppInfo {
                 "Removed the Settings sprite-sheet preview to keep the companion controls compact.",
                 "Pets stay behind the clock, buttons, and controls, so they never steal clicks or push the interface around.",
                 "Aligned toggle switches to the trailing edge of their Settings cards.",
+                "Updated the Mood check stage to follow light and dark appearance, with a pixel sky and clouds.",
             ],
             isCurrent: true
         ),
