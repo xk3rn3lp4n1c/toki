@@ -49,6 +49,7 @@ All settings captures are **840 × 1400** (2× of the 420 × 700 settings view).
 | `settings/toki-settings-timer-details-light.png` / `-dark.png` | Clock size sliders |
 | `settings/toki-settings-pets-light.png` / `-dark.png` | Companion picker and separate full/mini pet sizes |
 | `settings/toki-settings-pets-details-light.png` / `-dark.png` | Color controls, energy, and the mood check with its light/dark sky and clouds |
+| `settings/toki-settings-mood-light.png` / `-dark.png` | Marketing crop of the Mood check stage and its clouds |
 | `settings/toki-settings-color-panel-light.png` / `-dark.png` | The More colors popover: color wheel, brightness, presets, and hex input |
 | `settings/toki-settings-style-light.png` / `-dark.png` | Matcha, color, photo, and video backgrounds with opacity |
 | `settings/toki-settings-sound-light.png` / `-dark.png` | Completion sound and focus ambience |
