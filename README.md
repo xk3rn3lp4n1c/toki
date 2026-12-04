@@ -51,6 +51,8 @@ Open **Settings → Pets** to choose a companion, give it a custom coat with a c
 
 The **Mood check** lets you preview every side of your companion: happy, sad, angry, tired, sleepy, and curious. The little stage follows your light or dark appearance, with a soft pixel sky and clouds for the pet to wander under.
 
+![The Mood check with a pale pixel sky, clouds, and a roaming cat](screenshots/settings/toki-settings-mood-light.png)
+
 ## A calmer timer
 
 - Focus sessions up to three hours, with adjustable short and long breaks.
