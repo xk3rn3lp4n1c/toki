@@ -162,7 +162,7 @@ extension SessionMode {
 // MARK: - Metrics
 
 enum WidgetMetrics {
-    static let fullBase = CGSize(width: 300, height: 168)
+    static let fullBase = CGSize(width: 300, height: 148)
     static let miniBase = CGSize(width: 158, height: 50)
 
     static let fullCorner: CGFloat = 26

@@ -362,7 +362,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
             window.isMovableByWindowBackground = true
             window.isReleasedWhenClosed = false
             window.backgroundColor = .windowBackgroundColor
-            window.level = NSWindow.Level(rawValue: NSWindow.Level.floating.rawValue + 1)
+            window.level = .normal
             window.delegate = self
             window.standardWindowButton(.miniaturizeButton)?.isHidden = true
             window.standardWindowButton(.zoomButton)?.isHidden = true
@@ -657,6 +657,44 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         layoutItem.submenu = layoutMenu
         menu.addItem(layoutItem)
 
+        let companionItem = NSMenuItem(title: "Companion", action: nil, keyEquivalent: "")
+        let companionMenu = NSMenu()
+        companionMenu.autoenablesItems = false
+
+        let roamingItem = NSMenuItem(
+            title: "Roaming Pet",
+            action: #selector(togglePetMenu(_:)),
+            keyEquivalent: ""
+        )
+        roamingItem.target = self
+        roamingItem.state = model.petEnabled ? .on : .off
+        companionMenu.addItem(roamingItem)
+        companionMenu.addItem(.separator())
+
+        for species in PetSpecies.allCases {
+            let item = NSMenuItem(
+                title: species.title,
+                action: #selector(selectPetMenu(_:)),
+                keyEquivalent: ""
+            )
+            item.target = self
+            item.representedObject = species.rawValue
+            item.state = species == model.petSpecies ? .on : .off
+            companionMenu.addItem(item)
+        }
+
+        companionMenu.addItem(.separator())
+        let petSettingsItem = NSMenuItem(
+            title: "Pet Settings…",
+            action: #selector(openPetSettingsMenu(_:)),
+            keyEquivalent: ""
+        )
+        petSettingsItem.target = self
+        companionMenu.addItem(petSettingsItem)
+
+        companionItem.submenu = companionMenu
+        menu.addItem(companionItem)
+
         menu.addItem(.separator())
 
         let soundItem = NSMenuItem(title: "Completion Chime", action: #selector(toggleSoundMenu(_:)), keyEquivalent: "")
@@ -748,6 +786,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
 
     @objc private func toggleSoundMenu(_ sender: Any?) {
         model.soundEnabled.toggle()
+    }
+
+    @objc private func togglePetMenu(_ sender: Any?) {
+        model.petEnabled.toggle()
+    }
+
+    @objc private func selectPetMenu(_ sender: NSMenuItem) {
+        guard
+            let raw = sender.representedObject as? String,
+            let species = PetSpecies(rawValue: raw)
+        else { return }
+        model.petSpecies = species
+        model.performClickHaptic()
+    }
+
+    @objc private func openPetSettingsMenu(_ sender: Any?) {
+        SettingsTabState.shared.selected = .pets
+        openSettings()
     }
 
     @objc private func openSettingsMenu(_ sender: Any?) {

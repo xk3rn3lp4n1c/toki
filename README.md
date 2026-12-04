@@ -1,17 +1,23 @@
 # toki
 
-A small, quiet Pomodoro widget for macOS. Deep matcha, warm cream, no clutter — just the time, a gentle progress line, and a place to focus.
+A small, quiet Pomodoro widget for macOS. Deep matcha, warm cream, no clutter — just the time, a gentle progress ring, and a place to focus.
 
 Designed & built by [@itsrabayadg](https://itsrabayadg.com) · [hello@itsrabayadg.com](mailto:hello@itsrabayadg.com)
 
 ![macOS 15+](https://img.shields.io/badge/macOS-15%2B-1C2A21)
 ![SwiftUI](https://img.shields.io/badge/SwiftUI-AppKit-A9C68F)
+![Version](https://img.shields.io/badge/version-2.0.0-66816A)
+
+[Changelog](CHANGELOG.md)
 
 ## Features
 
 - **Floating, draggable widget** — always on top, borderless, with native shadows.
 - **Resizable** — drag the corner grip. The layout reflows at the new size instead of scaling a bitmap, so type stays crisp.
-- **Mini variant** — just the countdown and play/pause, with the progress shown as a ring around the button or a neat bar below. Compact layouts have their own idle opacity and wake on hover.
+- **Mini variant** — just the countdown and play/pause, with progress shown as a ring around the button. Compact layouts have their own idle opacity and wake on hover.
+- **Circular progress** — the full and mini layouts both show session progress as a ring around the play/pause button, with no separate progress bar to steal space.
+- **Pixel companions** — ten tiny animals roam the full and mini widgets: cat, corgi, frog, capybara, penguin, fox, duck, axolotl, raccoon, and hamster. Each one has its own gait, a signature trick, and 32 hand-drawn frames covering happy, sad, angry, tired, sleepy, curious, and roaming moods. Choose a companion, paint its coat with the pop-up color wheel or a hex code, set separate full/mini pet sizes, or pick a calmer or zoomier temperament.
+- **Clock sizing** — independent size sliders for the countdown in the full and mini layouts, from compact to bold.
 - **Auto-dim** — idle widgets fade into the desktop, with separate 20–100% opacity settings for the regular and compact layouts. Running timers stay fully visible.
 - **Light & dark** — the default Matcha theme follows your system appearance: pale matcha by day, deep matcha by night.
 - **Custom backgrounds** — a matcha tone, any color, a local photo, or a local looping video. Media is aspect-filled with a matcha scrim for legibility.
@@ -24,8 +30,29 @@ Designed & built by [@itsrabayadg](https://itsrabayadg.com) · [hello@itsrabayad
 - **Installer** — a square 520×520 disk image window, centered on screen, with the frog clipped into the bottom-left, direct app/Applications icons, a sharp 2× background, and a matching disk-image icon.
 - **Menu bar companion** — live countdown while running, with quick controls, layouts, focus sounds, and Settings.
 - **About window** — developer, website, and email links.
-- **Remembers everything** — position, size, background, durations, sound, and layout persist between launches.
+- **Remembers everything** — position, size, background, durations, sound, layout, companion, energy, pet sizes, clock sizes, and each animal's custom coat color persist between launches.
 - **No dependencies** — pure SwiftUI + AppKit, built with Swift Package Manager.
+
+## Companions
+
+Each animal is a 32 × 28 pixel sprite with **32 unique frames** — 320 unique frames in total. They share a consistent little pixel-art world, but not a personality:
+
+| Companion | Movement | Signature trick |
+| --- | --- | --- |
+| Cat | prowls | pounce |
+| Corgi | trots | zoomies |
+| Frog | hops | big leap |
+| Capybara | plods | mud bath |
+| Penguin | waddles | belly slide |
+| Fox | prances | pounce |
+| Duck | waddles | wing flap |
+| Axolotl | drifts | bubble spin |
+| Raccoon | sneaks | sneak dash |
+| Hamster | scurries | roll |
+
+Moods include happy, sad, angry, tired, sleepy, and curious. Pets react to the timer: they celebrate completions, get determined in the final five seconds, look up when you hover, get sad if you leave a paused timer alone, and eventually doze off. Every animal has its own default coat, and colors are saved separately per animal so each companion can keep its own look. The pet is a background layer beneath the clock and controls, so it can cross the whole widget without taking up layout space or blocking a button.
+
+## Controls
 
 ## Build & run
 
@@ -63,6 +90,10 @@ The app is a menu bar accessory (`LSUIElement`), so it has no Dock icon. Quit it
 | Move the widget | Drag anywhere on the card |
 | Resize | Drag the corner grip (full layout) |
 | Mini / full | Header button, right-click menu, or **Layout** in the menu bar |
+| Choose / customize a pet | Settings → **Pets**, right-click → **Companion**, or menu bar → **Companion** |
+| Quick-switch pet | Menu bar → **Companion** → pick an animal |
+| Size the countdown | Settings → **Timer** → **Clock size** |
+| Size the pet | Settings → **Pets** → **Pet size** |
 | Focus sound | Speaker button in the header, right-click menu, or menu bar → **Focus Sound** |
 | Switch focus / break | Right-click the widget, or **Mode** in the menu bar |
 | Change timers | Click **of X min**, the gear, or menu bar → **Settings…** |
@@ -85,6 +116,10 @@ Sources/Toki/
   SettingsNavigation.swift Shared settings tab state
   AboutView.swift         About window
   FrogMark.swift          The toki frog mark used in the UI
+  PetPixelArt.swift       Ten animals, per-animal palettes, 32 frames each
+  PetRoamView.swift       Roaming behavior, gaits, tricks, and sprite rendering
+  PetsSettingsView.swift  Pet picker, color wheel popover, hex input, sizes, moods
+  ChangelogView.swift     In-app version history and release metadata
   MediaBackgrounds.swift  Local photo and looping-video backgrounds
   Ambience.swift          Procedurally generated focus sounds
   Theme.swift             Adaptive palette, metrics, typography helpers

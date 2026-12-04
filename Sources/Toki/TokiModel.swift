@@ -77,20 +77,6 @@ enum SoundSource: String, CaseIterable, Identifiable {
     }
 }
 
-enum MiniProgressStyle: String, CaseIterable, Identifiable {
-    case ring
-    case bar
-
-    var id: String { rawValue }
-
-    var title: String {
-        switch self {
-        case .ring: return "Ring"
-        case .bar: return "Bar"
-        }
-    }
-}
-
 // MARK: - Model
 
 @MainActor
@@ -98,6 +84,8 @@ final class TokiModel: ObservableObject {
     static let focusRange = 1...180
     static let shortBreakRange = 1...60
     static let longBreakRange = 1...120
+    static let fullClockScaleRange = 0.75...1.35
+    static let miniClockScaleRange = 0.75...1.15
 
     // MARK: Settings
 
@@ -173,7 +161,51 @@ final class TokiModel: ObservableObject {
         didSet { persistSettings() }
     }
 
-    @Published var miniProgressStyle: MiniProgressStyle {
+    @Published var petEnabled: Bool {
+        didSet { persistSettings() }
+    }
+
+    @Published var petSpecies: PetSpecies {
+        didSet { persistSettings() }
+    }
+
+    @Published var petTemperament: PetTemperament {
+        didSet { persistSettings() }
+    }
+
+    @Published var petFullSize: PetWidgetSize {
+        didSet { persistSettings() }
+    }
+
+    @Published var petMiniSize: PetWidgetSize {
+        didSet { persistSettings() }
+    }
+
+    @Published var clockScaleFull: Double {
+        didSet {
+            let clamped = min(max(clockScaleFull, Self.fullClockScaleRange.lowerBound), Self.fullClockScaleRange.upperBound)
+            if clamped != clockScaleFull {
+                clockScaleFull = clamped
+                return
+            }
+            persistSettings()
+        }
+    }
+
+    @Published var clockScaleMini: Double {
+        didSet {
+            let clamped = min(max(clockScaleMini, Self.miniClockScaleRange.lowerBound), Self.miniClockScaleRange.upperBound)
+            if clamped != clockScaleMini {
+                clockScaleMini = clamped
+                return
+            }
+            persistSettings()
+        }
+    }
+
+    /// Per-animal coat colors, stored as hex strings so each companion keeps
+    /// its own custom color when you switch between them.
+    @Published var petCoatOverrides: [String: String] {
         didSet { persistSettings() }
     }
 
@@ -263,7 +295,14 @@ final class TokiModel: ObservableObject {
             "backgroundStyle": WidgetBackgroundStyle.matcha.rawValue,
             "backgroundColor": "2F4635",
             "presentation": WidgetPresentation.full.rawValue,
-            "miniProgressStyle": MiniProgressStyle.ring.rawValue,
+            "petEnabled": true,
+            "petSpecies": PetSpecies.cat.rawValue,
+            "petTemperament": PetTemperament.playful.rawValue,
+            "petFullSize": PetWidgetSize.medium.rawValue,
+            "petMiniSize": PetWidgetSize.small.rawValue,
+            "petCoatOverrides": [String: String](),
+            "clockScaleFull": 1.0,
+            "clockScaleMini": 1.0,
             "hapticsEnabled": true,
             "idleOpacity": 0.85,
             "compactIdleOpacity": 0.4,
@@ -283,7 +322,14 @@ final class TokiModel: ObservableObject {
         photoPath = store.string(forKey: "photoPath")
         videoPath = store.string(forKey: "videoPath")
         presentation = WidgetPresentation(rawValue: store.string(forKey: "presentation") ?? "") ?? .full
-        miniProgressStyle = MiniProgressStyle(rawValue: store.string(forKey: "miniProgressStyle") ?? "") ?? .ring
+        petEnabled = store.bool(forKey: "petEnabled")
+        petSpecies = PetSpecies(rawValue: store.string(forKey: "petSpecies") ?? "") ?? .cat
+        petTemperament = PetTemperament(rawValue: store.string(forKey: "petTemperament") ?? "") ?? .playful
+        petFullSize = PetWidgetSize(rawValue: store.string(forKey: "petFullSize") ?? "") ?? .medium
+        petMiniSize = PetWidgetSize(rawValue: store.string(forKey: "petMiniSize") ?? "") ?? .small
+        petCoatOverrides = (store.dictionary(forKey: "petCoatOverrides") as? [String: String]) ?? [:]
+        clockScaleFull = min(max(store.double(forKey: "clockScaleFull"), Self.fullClockScaleRange.lowerBound), Self.fullClockScaleRange.upperBound)
+        clockScaleMini = min(max(store.double(forKey: "clockScaleMini"), Self.miniClockScaleRange.lowerBound), Self.miniClockScaleRange.upperBound)
         hapticsEnabled = store.bool(forKey: "hapticsEnabled")
         idleOpacity = min(max(store.double(forKey: "idleOpacity"), 0.2), 1.0)
         compactIdleOpacity = min(max(store.double(forKey: "compactIdleOpacity"), 0.2), 1.0)
@@ -423,6 +469,57 @@ final class TokiModel: ObservableObject {
         case .shortBreak: return TimeInterval(shortBreakMinutes * 60)
         case .longBreak: return TimeInterval(longBreakMinutes * 60)
         }
+    }
+
+    // MARK: - Companions
+
+    func petCoatHex(for species: PetSpecies) -> String {
+        petCoatOverrides[species.rawValue] ?? species.defaultCoat.hexString
+    }
+
+    func petCoatRGB(for species: PetSpecies) -> PetRGB {
+        PetRGB(hexString: petCoatHex(for: species)) ?? species.defaultCoat
+    }
+
+    func petCoatColor(for species: PetSpecies) -> Color {
+        let rgb = petCoatRGB(for: species)
+        return Color(
+            .sRGB,
+            red: Double(rgb.r) / 255,
+            green: Double(rgb.g) / 255,
+            blue: Double(rgb.b) / 255,
+            opacity: 1
+        )
+    }
+
+    func setPetCoat(_ color: Color, for species: PetSpecies) {
+        setPetCoat(PetRGB(hexString: color.hexString) ?? species.defaultCoat, for: species)
+    }
+
+    func setPetCoat(_ rgb: PetRGB, for species: PetSpecies) {
+        let hex = rgb.hexString
+        guard petCoatOverrides[species.rawValue] != hex else { return }
+        petCoatOverrides[species.rawValue] = hex
+    }
+
+    func petPixelScale(for presentation: WidgetPresentation) -> CGFloat {
+        presentation == .full ? petFullSize.fullScale : petMiniSize.miniScale
+    }
+
+    func resetPetCoat(for species: PetSpecies) {
+        guard petCoatOverrides[species.rawValue] != nil else { return }
+        petCoatOverrides.removeValue(forKey: species.rawValue)
+    }
+
+    func isDefaultPetCoat(for species: PetSpecies) -> Bool {
+        petCoatOverrides[species.rawValue] == nil
+    }
+
+    func nextPet() {
+        guard let index = PetSpecies.allCases.firstIndex(of: petSpecies) else { return }
+        let next = PetSpecies.allCases[(index + 1) % PetSpecies.allCases.count]
+        petSpecies = next
+        performClickHaptic()
     }
 
     // MARK: - Timer controls
@@ -760,7 +857,14 @@ final class TokiModel: ObservableObject {
         defaults.set(photoPath, forKey: "photoPath")
         defaults.set(videoPath, forKey: "videoPath")
         defaults.set(presentation.rawValue, forKey: "presentation")
-        defaults.set(miniProgressStyle.rawValue, forKey: "miniProgressStyle")
+        defaults.set(petEnabled, forKey: "petEnabled")
+        defaults.set(petSpecies.rawValue, forKey: "petSpecies")
+        defaults.set(petTemperament.rawValue, forKey: "petTemperament")
+        defaults.set(petFullSize.rawValue, forKey: "petFullSize")
+        defaults.set(petMiniSize.rawValue, forKey: "petMiniSize")
+        defaults.set(petCoatOverrides, forKey: "petCoatOverrides")
+        defaults.set(clockScaleFull, forKey: "clockScaleFull")
+        defaults.set(clockScaleMini, forKey: "clockScaleMini")
         defaults.set(hapticsEnabled, forKey: "hapticsEnabled")
         defaults.set(idleOpacity, forKey: "idleOpacity")
         defaults.set(compactIdleOpacity, forKey: "compactIdleOpacity")

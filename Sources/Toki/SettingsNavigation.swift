@@ -2,6 +2,7 @@ import SwiftUI
 
 enum SettingsTab: String, CaseIterable, Identifiable {
     case timer
+    case pets
     case background
     case sound
 
@@ -10,6 +11,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .timer: return "Timer"
+        case .pets: return "Pets"
         case .background: return "Style"
         case .sound: return "Sound"
         }
@@ -18,6 +20,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
     var symbol: String {
         switch self {
         case .timer: return "timer"
+        case .pets: return "pawprint.fill"
         case .background: return "photo.fill"
         case .sound: return "speaker.wave.2.fill"
         }

@@ -3,7 +3,7 @@ import AppKit
 
 struct AboutView: View {
     private var version: String {
-        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? AppInfo.version
     }
 
     var body: some View {

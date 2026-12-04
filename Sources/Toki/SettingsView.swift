@@ -5,6 +5,7 @@ import UniformTypeIdentifiers
 struct SettingsView: View {
     @ObservedObject var model: TokiModel
     @ObservedObject private var tabState = SettingsTabState.shared
+    @State private var showingVersionHistory = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -13,7 +14,7 @@ struct SettingsView: View {
             tabBar
                 .padding(.horizontal, 26)
 
-            VStack(alignment: .leading, spacing: 0) {
+            ScrollView {
                 tabContent
                     .id(tabState.selected)
                     .transition(.opacity)
@@ -21,16 +22,18 @@ struct SettingsView: View {
                     .padding(.top, 18)
                     .padding(.bottom, 16)
                     .frame(maxWidth: .infinity, alignment: .leading)
-
-                Spacer(minLength: 0)
-
-                footer
             }
+            .scrollIndicators(.never)
             .frame(maxHeight: .infinity)
+
+            footer
         }
         .frame(width: 420, height: 700)
         .background(TokiColors.settingsBackground)
         .animation(.easeInOut(duration: 0.18), value: tabState.selected)
+        .sheet(isPresented: $showingVersionHistory) {
+            ChangelogView()
+        }
     }
 
     @ViewBuilder
@@ -38,6 +41,8 @@ struct SettingsView: View {
         switch tabState.selected {
         case .timer:
             timerTab
+        case .pets:
+            PetsSettingsView(model: model)
         case .background:
             backgroundTab
         case .sound:
@@ -146,65 +151,76 @@ struct SettingsView: View {
 
                 card {
                     VStack(alignment: .leading, spacing: 14) {
-                        Toggle(isOn: $model.autoStartBreaks) {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("Auto-start breaks")
-                                    .font(.system(size: 13, weight: .medium, design: .rounded))
-                                    .foregroundStyle(TokiColors.ink)
-                                Text("Begin the break as soon as a focus session ends.")
-                                    .font(.system(size: 10.5, weight: .regular, design: .rounded))
-                                    .foregroundStyle(TokiColors.mutedInk)
-                            }
-                        }
-                        .toggleStyle(.switch)
-                        .tint(TokiColors.accent)
-                        .onChange(of: model.autoStartBreaks) { _, _ in
+                        settingsToggle(
+                            title: "Auto-start breaks",
+                            subtitle: "Begin the break as soon as a focus session ends.",
+                            isOn: $model.autoStartBreaks
+                        ) { _ in
                             model.performClickHaptic()
                         }
 
                         divider
 
-                        Toggle(isOn: $model.hapticsEnabled) {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("Haptic feedback")
-                                    .font(.system(size: 13, weight: .medium, design: .rounded))
-                                    .foregroundStyle(TokiColors.ink)
-                                Text("Light taps on play, reset, and the final five seconds.")
-                                    .font(.system(size: 10.5, weight: .regular, design: .rounded))
-                                    .foregroundStyle(TokiColors.mutedInk)
-                            }
-                        }
-                        .toggleStyle(.switch)
-                        .tint(TokiColors.accent)
-                        .onChange(of: model.hapticsEnabled) { _, isOn in
+                        settingsToggle(
+                            title: "Haptic feedback",
+                            subtitle: "Light taps on play, reset, and the final five seconds.",
+                            isOn: $model.hapticsEnabled
+                        ) { isOn in
                             if isOn { model.performClickHaptic() }
-                        }
-
-                        divider
-
-                        HStack(spacing: 12) {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("Mini progress")
-                                    .font(.system(size: 13, weight: .medium, design: .rounded))
-                                    .foregroundStyle(TokiColors.ink)
-                                Text("A ring around play, or a bar below.")
-                                    .font(.system(size: 10.5, weight: .regular, design: .rounded))
-                                    .foregroundStyle(TokiColors.mutedInk)
-                            }
-
-                            Spacer(minLength: 8)
-
-                            PillSelector(
-                                items: MiniProgressStyle.allCases,
-                                selection: $model.miniProgressStyle,
-                                title: { $0.title },
-                                onSelect: { model.performClickHaptic() }
-                            )
-                            .frame(width: 132)
                         }
                     }
                 }
             }
+
+            VStack(alignment: .leading, spacing: 8) {
+                caption("Clock size")
+
+                card {
+                    VStack(alignment: .leading, spacing: 14) {
+                        clockScaleRow(
+                            title: "Full widget",
+                            value: $model.clockScaleFull,
+                            range: TokiModel.fullClockScaleRange
+                        )
+
+                        divider
+
+                        clockScaleRow(
+                            title: "Mini widget",
+                            value: $model.clockScaleMini,
+                            range: TokiModel.miniClockScaleRange
+                        )
+
+                        Text("Scale the countdown independently for each layout. The rest of the widget stays put.")
+                            .font(.system(size: 10.5, weight: .regular, design: .rounded))
+                            .foregroundStyle(TokiColors.mutedInk)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+        }
+    }
+
+    private func clockScaleRow(
+        title: String,
+        value: Binding<Double>,
+        range: ClosedRange<Double>
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 7) {
+            HStack(spacing: 10) {
+                Text(title)
+                    .font(.system(size: 12.5, weight: .medium, design: .rounded))
+                    .foregroundStyle(TokiColors.ink)
+
+                Spacer()
+
+                Text("\(Int((value.wrappedValue * 100).rounded()))%")
+                    .font(.system(size: 11, weight: .semibold, design: .rounded).monospacedDigit())
+                    .foregroundStyle(TokiColors.mutedInk)
+            }
+
+            Slider(value: value, in: range, step: 0.01)
+                .tint(TokiColors.accent)
         }
     }
 
@@ -398,18 +414,11 @@ struct SettingsView: View {
         VStack(alignment: .leading, spacing: 16) {
             card {
                 VStack(alignment: .leading, spacing: 16) {
-                    Toggle(isOn: $model.soundEnabled) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Completion sound")
-                                .font(.system(size: 13, weight: .medium, design: .rounded))
-                                .foregroundStyle(TokiColors.ink)
-                            Text("Play a chime when a focus session or break ends.")
-                                .font(.system(size: 10.5, weight: .regular, design: .rounded))
-                                .foregroundStyle(TokiColors.mutedInk)
-                        }
-                    }
-                    .toggleStyle(.switch)
-                    .tint(TokiColors.accent)
+                    settingsToggle(
+                        title: "Completion sound",
+                        subtitle: "Play a chime when a focus session or break ends.",
+                        isOn: $model.soundEnabled
+                    )
 
                     if model.soundEnabled {
                         PillSelector(
@@ -523,8 +532,20 @@ struct SettingsView: View {
 
             Spacer()
 
-            Text("toki 1.0")
+            Button {
+                showingVersionHistory = true
+            } label: {
+                HStack(spacing: 4) {
+                    Text("toki \(AppInfo.version)")
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 7, weight: .bold))
+                }
                 .foregroundStyle(TokiColors.mutedInk.opacity(0.8))
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .help("Version history")
+            .accessibilityLabel("toki \(AppInfo.version), version history")
         }
         .buttonStyle(.plain)
         .font(.system(size: 10.5, weight: .medium, design: .rounded))
@@ -535,6 +556,36 @@ struct SettingsView: View {
             Rectangle()
                 .fill(TokiColors.line.opacity(0.4))
                 .frame(height: 1)
+        }
+    }
+
+    private func settingsToggle(
+        title: String,
+        subtitle: String,
+        isOn: Binding<Bool>,
+        onToggle: @escaping (Bool) -> Void = { _ in }
+    ) -> some View {
+        HStack(alignment: .center, spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.system(size: 13, weight: .medium, design: .rounded))
+                    .foregroundStyle(TokiColors.ink)
+                Text(subtitle)
+                    .font(.system(size: 10.5, weight: .regular, design: .rounded))
+                    .foregroundStyle(TokiColors.mutedInk)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Spacer(minLength: 8)
+
+            Toggle("", isOn: isOn)
+                .labelsHidden()
+                .toggleStyle(.switch)
+                .tint(TokiColors.accent)
+                .onChange(of: isOn.wrappedValue) { _, newValue in
+                    onToggle(newValue)
+                }
+                .accessibilityLabel(title)
         }
     }
 

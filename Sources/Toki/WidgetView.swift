@@ -15,16 +15,30 @@ struct WidgetView: View {
 
             ZStack {
                 WidgetBackground(model: model, size: size)
+                    .zIndex(0)
 
                 if model.presentation == .full {
                     FullWidgetContent(model: model, scale: fitScale)
+                        .zIndex(1)
                 } else {
                     MiniWidgetContent(model: model, scale: fitScale)
+                        .zIndex(1)
+                }
+
+                if model.petEnabled {
+                    PetRoamView(
+                        model: model,
+                        presentation: model.presentation,
+                        containerSize: size
+                    )
+                    .zIndex(0.5)
+                    .allowsHitTesting(false)
                 }
 
                 RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                     .strokeBorder(palette.border, lineWidth: 1)
                     .allowsHitTesting(false)
+                    .zIndex(3)
 
                 if model.presentation == .full {
                     ResizeGrip(model: model)
@@ -32,6 +46,7 @@ struct WidgetView: View {
                         .padding(.trailing, 6)
                         .padding(.bottom, 6)
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+                        .zIndex(4)
                 }
             }
             .frame(width: size.width, height: size.height)
@@ -66,6 +81,35 @@ struct WidgetView: View {
 
         Button(model.presentation == .full ? "Mini Widget" : "Full Widget") {
             model.togglePresentation()
+        }
+
+        Menu("Companion") {
+            Toggle("Roaming pet", isOn: $model.petEnabled)
+
+            Divider()
+
+            ForEach(PetSpecies.allCases) { species in
+                Button {
+                    model.petSpecies = species
+                } label: {
+                    if model.petSpecies == species {
+                        Label(species.title, systemImage: "checkmark")
+                    } else {
+                        Text(species.title)
+                    }
+                }
+            }
+
+            Divider()
+
+            Button("Next companion") {
+                model.nextPet()
+            }
+
+            Button("Open pet settings…") {
+                SettingsTabState.shared.selected = .pets
+                post(.tokiOpenSettings)
+            }
         }
 
         ForEach(SessionMode.allCases) { mode in
@@ -126,15 +170,13 @@ private struct FullWidgetContent: View {
 
             Spacer(minLength: s(4))
 
-            timerRow(palette: palette)
+            timerRow(palette: palette, accent: accent)
 
             Spacer(minLength: s(9))
-
-            progressBar(palette: palette, accent: accent)
         }
         .padding(.horizontal, s(16))
         .padding(.top, s(14))
-        .padding(.bottom, s(22))
+        .padding(.bottom, s(18))
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
@@ -233,7 +275,7 @@ private struct FullWidgetContent: View {
 
     // MARK: Timer
 
-    private func timerRow(palette: TokiPalette) -> some View {
+    private func timerRow(palette: TokiPalette, accent: (start: Color, end: Color)) -> some View {
         HStack(alignment: .center, spacing: s(8)) {
             VStack(alignment: .leading, spacing: 0) {
                 Text(model.celebration?.title ?? model.displayTime)
@@ -242,7 +284,7 @@ private struct FullWidgetContent: View {
                     .tracking(-0.8 * scale)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
-                    .frame(height: s(46), alignment: .leading)
+                    .frame(height: s(46) * CGFloat(model.clockScaleFull), alignment: .leading)
                     .foregroundStyle(palette.text)
                     .contentTransition(.opacity)
 
@@ -261,12 +303,12 @@ private struct FullWidgetContent: View {
             Spacer(minLength: s(2))
 
             resetButton(palette: palette)
-            playButton(palette: palette)
+            playButton(palette: palette, accent: accent)
         }
     }
 
     private var timerFontSize: CGFloat {
-        model.celebration == nil ? 42 : 34
+        CGFloat(model.celebration == nil ? 42 : 34) * CGFloat(model.clockScaleFull)
     }
 
     private func resetButton(palette: TokiPalette) -> some View {
@@ -284,55 +326,49 @@ private struct FullWidgetContent: View {
         .accessibilityLabel("Reset timer")
     }
 
-    private func playButton(palette: TokiPalette) -> some View {
+    private func playButton(palette: TokiPalette, accent: (start: Color, end: Color)) -> some View {
         Button {
             model.toggle()
         } label: {
             ZStack {
                 Circle()
+                    .inset(by: s(1.4))
+                    .stroke(palette.track, style: StrokeStyle(lineWidth: s(3.0), lineCap: .round))
+
+                if model.progress > 0 {
+                    Circle()
+                        .inset(by: s(1.4))
+                        .trim(from: 0, to: model.progress)
+                        .stroke(
+                            LinearGradient(
+                                colors: [accent.start, accent.end],
+                                startPoint: .top,
+                                endPoint: .bottom
+                            ),
+                            style: StrokeStyle(lineWidth: s(3.2), lineCap: .round)
+                        )
+                        .rotationEffect(.degrees(-90))
+                }
+
+                Circle()
                     .fill(palette.buttonFill)
+                    .frame(width: s(44), height: s(44))
+                    .shadow(color: Color.black.opacity(0.14), radius: s(4), x: 0, y: s(2))
 
                 Image(systemName: model.isRunning ? "pause.fill" : "play.fill")
                     .font(.system(size: s(16), weight: .semibold))
                     .foregroundStyle(palette.buttonIcon)
                     .offset(x: model.isRunning ? 0 : s(1.5))
             }
-            .frame(width: s(44), height: s(44))
-            .shadow(color: Color.black.opacity(0.14), radius: s(4), x: 0, y: s(2))
+            .frame(width: s(56), height: s(56))
+            .animation(.linear(duration: 0.22), value: model.progress)
         }
         .buttonStyle(PressScaleButtonStyle())
         .disabled(model.celebration != nil)
         .opacity(model.celebration != nil ? 0.65 : 1)
         .help(model.isRunning ? "Pause timer" : "Start timer")
         .accessibilityLabel(model.isRunning ? "Pause timer" : "Start timer")
-    }
-
-    // MARK: Progress
-
-    private func progressBar(palette: TokiPalette, accent: (start: Color, end: Color)) -> some View {
-        GeometryReader { proxy in
-            ZStack(alignment: .leading) {
-                Capsule(style: .continuous)
-                    .fill(palette.track)
-
-                if model.progress > 0 {
-                    Capsule(style: .continuous)
-                        .fill(
-                            LinearGradient(
-                                colors: [accent.start, accent.end],
-                                startPoint: .leading,
-                                endPoint: .trailing
-                            )
-                        )
-                        .frame(width: max(s(7), proxy.size.width * model.progress))
-                }
-            }
-        }
-        .frame(height: s(7))
-        .animation(.linear(duration: 0.22), value: model.progress)
-        .help("Session progress")
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(Int((model.progress * 100).rounded())) percent complete")
+        .accessibilityValue("\(Int((model.progress * 100).rounded())) percent complete")
     }
 }
 
@@ -347,29 +383,10 @@ private struct MiniWidgetContent: View {
         let palette = model.palette(for: colorScheme)
         let accent = model.accentColors(for: colorScheme)
 
-        ZStack(alignment: .bottomLeading) {
-            mascotPeek
-
-            Group {
-                if model.miniProgressStyle == .ring {
-                    ringLayout(palette: palette, accent: accent)
-                } else {
-                    barLayout(palette: palette, accent: accent)
-                }
-            }
+        ringLayout(palette: palette, accent: accent)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .animation(.linear(duration: 0.22), value: model.progress)
-        .animation(.easeInOut(duration: 0.18), value: model.celebration)
-    }
-
-    // The frog peeks out of the bottom-left corner and is clipped by the widget mask.
-    private var mascotPeek: some View {
-        FrogMark(height: s(27))
-            .opacity(0.92)
-            .offset(x: -s(6), y: s(8))
-            .allowsHitTesting(false)
+            .animation(.linear(duration: 0.22), value: model.progress)
+            .animation(.easeInOut(duration: 0.18), value: model.celebration)
     }
 
     // MARK: Layouts
@@ -385,45 +402,11 @@ private struct MiniWidgetContent: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    private func barLayout(palette: TokiPalette, accent: (start: Color, end: Color)) -> some View {
-        VStack(spacing: s(4)) {
-            HStack(spacing: s(12)) {
-                timerText(palette: palette)
-                actionButton(palette: palette)
-            }
-            .frame(maxWidth: .infinity, alignment: .center)
-
-            GeometryReader { proxy in
-                ZStack(alignment: .leading) {
-                    Capsule(style: .continuous)
-                        .fill(palette.track)
-
-                    if model.progress > 0 {
-                        Capsule(style: .continuous)
-                            .fill(
-                                LinearGradient(
-                                    colors: [accent.start, accent.end],
-                                    startPoint: .leading,
-                                    endPoint: .trailing
-                                )
-                            )
-                            .frame(width: max(s(4), proxy.size.width * model.progress))
-                    }
-                }
-            }
-            .frame(height: s(3))
-        }
-        .padding(.horizontal, s(12))
-        .padding(.top, s(4))
-        .padding(.bottom, s(8))
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-    }
-
     // MARK: Elements
 
     private func timerText(palette: TokiPalette) -> some View {
         Text(model.celebration?.title ?? model.displayTime)
-            .font(.system(size: s(24), weight: .semibold, design: .rounded))
+            .font(.system(size: s(24) * CGFloat(model.clockScaleMini), weight: .semibold, design: .rounded))
             .monospacedDigit()
             .tracking(-0.6 * scale)
             .foregroundStyle(palette.text)
