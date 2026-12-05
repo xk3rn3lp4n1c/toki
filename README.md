@@ -71,7 +71,7 @@ You can also resize the countdown separately for the full and mini layouts, and 
 ## Install
 
 1. **Buy toki on [Gumroad](https://itsrabayadg.gumroad.com/l/toki)**.
-2. Download `Install toki.zip`, unzip it, and move **toki.app** to your Applications folder.
+2. Download `toki 2.0.0.dmg`, open it, then open **Install toki** and click **Install**. The installer copies toki to your Applications folder.
 3. Open toki. It lives in your menu bar, with the widget floating above your desktop.
 
 toki is a menu bar app, so it does not add a Dock icon. To quit, use the timer icon in the menu bar, or right-click the widget and choose **Quit toki**.
