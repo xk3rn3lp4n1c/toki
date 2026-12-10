@@ -7,7 +7,7 @@
 Deep matcha, warm cream, a circular progress ring, and a little friend who keeps you company while you work. No dashboards. No streaks. No second brain.
 
 **[Get toki on Gumroad →](https://itsrabayadg.gumroad.com/l/toki)**  
-**Free** · macOS 15 or newer
+**$14.99** · macOS 15 or newer · one-time purchase
 
 Version **2.0.0** · December 5, 2026
 
@@ -70,9 +70,11 @@ You can also resize the countdown separately for the full and mini layouts, and 
 
 ## Install
 
-1. **Download toki on [Gumroad](https://itsrabayadg.gumroad.com/l/toki)**.
-2. Download `toki.app.zip`, unzip it, then open **Install toki** and click **Install**. The installer copies toki to your Applications folder.
+1. **Buy toki on [Gumroad](https://itsrabayadg.gumroad.com/l/toki)**.
+2. Download `toki 2.0.0.dmg`, open it, then open **Install toki** and click **Install**. The installer copies toki to your Applications folder.
 3. Open toki. It lives in your menu bar, with the widget floating above your desktop.
+
+Want to try it for free first? Just email [hello@itsrabayadg.com](mailto:hello@itsrabayadg.com).
 
 toki is a menu bar app, so it does not add a Dock icon. To quit, use the timer icon in the menu bar, or right-click the widget and choose **Quit toki**.
 
